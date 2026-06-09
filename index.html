@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Futuristic Digital Signal Spectrum Analyzer - Real-time RF and Audio Frequency Analysis Dashboard">
+  <title>Aetheris Apex-9000 Spectrum Analyzer</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Background Ambience Overlay -->
+  <div class="lab-ambient-glow"></div>
+  <div class="scanlines"></div>
+
+  <!-- Main Instrument Container -->
+  <div class="analyzer-frame">
+    
+    <!-- Top Bezel / Brand Header -->
+    <header class="instrument-header">
+      <div class="brand-zone">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>AETHERIS TECHNOLOGY</h1>
+          <span>APEX-9000 DIGITAL RF SPECTRUM ANALYZER</span>
+        </div>
+      </div>
+      
+      <!-- Center status display -->
+      <div class="header-status-panel">
+        <div class="status-item">
+          <span class="label">REF CLK:</span>
+          <span class="value text-cyan">INT 10.0 MHz</span>
+        </div>
+        <div class="status-item">
+          <span class="label">TRIG:</span>
+          <span class="value text-green" id="trig-status">AUTO (FREE)</span>
+        </div>
+        <div class="status-item">
+          <span class="label">TEMP:</span>
+          <span class="value" id="temp-readout">34.8 °C</span>
+        </div>
+        <div class="status-item">
+          <span class="label">SWEEP:</span>
+          <span class="value text-yellow" id="sweep-status">RUNNING</span>
+        </div>
+      </div>
+
+      <!-- Time & System readout -->
+      <div class="time-readout">
+        <div class="date-time" id="clock-display">00:00:00 UTC</div>
+        <div class="system-mode text-cyan" id="mode-badge">RF SIMULATOR</div>
+      </div>
+    </header>
+
+    <!-- Main Grid Workspace -->
+    <div class="dashboard-grid">
+      
+      <!-- LEFT CONTROL PANEL: Primary RF Controls -->
+      <aside class="control-panel side-panel" id="rf-controls">
+        <div class="panel-header">
+          <h2>RF CONFIGURATION</h2>
+          <div class="glowing-line"></div>
+        </div>
+
+        <!-- Mode Selectors -->
+        <div class="control-group">
+          <label class="control-label">ANALYZER SOURCE</label>
+          <div class="source-selector-buttons">
+            <button class="source-btn active" id="btn-src-rf" data-source="rf">RF SIM</button>
+            <button class="source-btn" id="btn-src-audio" data-source="audio">MIC INPUT</button>
+          </div>
+        </div>
+
+        <!-- Rotatable Knobs Container -->
+        <div class="knobs-grid">
+          <!-- Center Freq Knob -->
+          <div class="knob-container">
+            <span class="knob-label">CENTER FREQ</span>
+            <div class="knob" id="knob-center" data-min="10" data-max="2000" data-value="100" data-step="1" data-unit="MHz">
+              <div class="knob-ring"></div>
+              <div class="knob-marker"></div>
+            </div>
+            <span class="knob-value" id="val-center">100.0 MHz</span>
+          </div>
+
+          <!-- Span Knob -->
+          <div class="knob-container">
+            <span class="knob-label">SPAN</span>
+            <div class="knob" id="knob-span" data-min="1" data-max="500" data-value="50" data-step="1" data-unit="MHz">
+              <div class="knob-ring"></div>
+              <div class="knob-marker"></div>
+            </div>
+            <span class="knob-value" id="val-span">50.0 MHz</span>
+          </div>
+
+          <!-- Ref Level Knob -->
+          <div class="knob-container">
+            <span class="knob-label">REF LEVEL</span>
+            <div class="knob" id="knob-ref" data-min="-50" data-max="20" data-value="0" data-step="1" data-unit="dBm">
+              <div class="knob-ring"></div>
+              <div class="knob-marker"></div>
+            </div>
+            <span class="knob-value" id="val-ref">0 dBm</span>
+          </div>
+
+          <!-- RBW Knob -->
+          <div class="knob-container">
+            <span class="knob-label">RBW</span>
+            <div class="knob" id="knob-rbw" data-min="1" data-max="100" data-value="30" data-step="1" data-unit="kHz">
+              <div class="knob-ring"></div>
+              <div class="knob-marker"></div>
+            </div>
+            <span class="knob-value" id="val-rbw">30 kHz</span>
+          </div>
+        </div>
+
+        <!-- Secondary Sliders for RF Settings -->
+        <div class="control-group">
+          <div class="slider-header">
+            <span>RF ATTENUATION</span>
+            <span id="lbl-atten">10 dB</span>
+          </div>
+          <input type="range" class="retro-range" id="slider-atten" min="0" max="50" step="10" value="10">
+        </div>
+
+        <div class="control-group">
+          <div class="slider-header">
+            <span>DETECTOR MODE</span>
+          </div>
+          <div class="btn-group-horizontal">
+            <button class="small-btn active" id="btn-det-pos">POS PEAK</button>
+            <button class="small-btn" id="btn-det-rms">RMS</button>
+            <button class="small-btn" id="btn-det-avg">AVERAGE</button>
+          </div>
+        </div>
+
+        <!-- Preset Channels -->
+        <div class="control-group">
+          <label class="control-label">PRESETS / CHANNELS</label>
+          <div class="grid-2x2">
+            <button class="preset-btn" data-center="98.1" data-span="10">FM Radio</button>
+            <button class="preset-btn" data-center="433.9" data-span="5">ISM Band</button>
+            <button class="preset-btn" data-center="900" data-span="50">GSM-900</button>
+            <button class="preset-btn" data-center="1575.4" data-span="20">GPS L1</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER DISPLAY: The Screens -->
+      <main class="display-section">
+        
+        <!-- Screen 1: FFT Spectrum Analyzer -->
+        <div class="screen-wrapper fft-wrapper">
+          <div class="screen-header">
+            <span class="screen-title">FFT FREQUENCY SPECTRUM</span>
+            <div class="screen-markers">
+              <span id="marker-active-readout">MARKER 1: --- MHz, --- dBm</span>
+            </div>
+          </div>
+          <div class="screen-container">
+            <canvas id="canvas-fft"></canvas>
+            <div class="screen-grid-overlay"></div>
+          </div>
+        </div>
+
+        <!-- Screen Row (Waterfall + Oscilloscope) -->
+        <div class="bottom-screens-row">
+          
+          <!-- Screen 2: Waterfall Display -->
+          <div class="screen-wrapper waterfall-wrapper">
+            <div class="screen-header">
+              <span class="screen-title">WATERFALL HISTORY (SPECTROGRAM)</span>
+              <div class="waterfall-controls">
+                <span class="waterfall-speed-lbl">SPEED:</span>
+                <select id="waterfall-speed" class="retro-select">
+                  <option value="1">FAST</option>
+                  <option value="2" selected>NORMAL</option>
+                  <option value="5">SLOW</option>
+                </select>
+              </div>
+            </div>
+            <div class="screen-container">
+              <canvas id="canvas-waterfall"></canvas>
+            </div>
+          </div>
+
+          <!-- Screen 3: Waveform / Oscilloscope -->
+          <div class="screen-wrapper waveform-wrapper">
+            <div class="screen-header">
+              <span class="screen-title">TIME DOMAIN (OSCILLOSCOPE)</span>
+              <span class="time-scale" id="time-scale-val">1.0 ms/div</span>
+            </div>
+            <div class="screen-container">
+              <canvas id="canvas-oscilloscope"></canvas>
+              <div class="screen-grid-overlay"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT CONTROL PANEL: Synthesizer & RF Signal Generator -->
+      <aside class="control-panel side-panel" id="generator-controls">
+        <div class="panel-header">
+          <h2>SIGNAL GENERATOR</h2>
+          <div class="glowing-line"></div>
+        </div>
+
+        <!-- Noise Floor Settings -->
+        <div class="control-group">
+          <div class="slider-header">
+            <span>NOISE FLOOR LEVEL</span>
+            <span id="lbl-noise">-85 dBm</span>
+          </div>
+          <input type="range" class="retro-range" id="slider-noise" min="-110" max="-40" step="1" value="-85">
+        </div>
+
+        <!-- Signal 1 Parameters -->
+        <div class="generator-signal-card">
+          <div class="card-title">
+            <label class="checkbox-container">
+              <input type="checkbox" id="chk-sig1" checked>
+              <span class="checkmark"></span>
+              CARRIER 1
+            </label>
+            <span class="text-cyan">ACTIVE</span>
+          </div>
+          <div class="card-body">
+            <div class="control-group-compact">
+              <div class="slider-header">
+                <span>FREQ</span>
+                <span id="lbl-sig1-freq">98.1 MHz</span>
+              </div>
+              <input type="range" class="retro-range" id="slider-sig1-freq" min="10" max="2000" step="0.1" value="98.1">
+            </div>
+            <div class="control-group-compact">
+              <div class="slider-header">
+                <span>AMPLITUDE</span>
+                <span id="lbl-sig1-amp">-12 dBm</span>
+              </div>
+              <input type="range" class="retro-range" id="slider-sig1-amp" min="-80" max="0" step="1" value="-12">
+            </div>
+            <div class="control-group-compact">
+              <div class="slider-header">
+                <span>WAVE</span>
+              </div>
+              <select id="sel-sig1-type" class="retro-select">
+                <option value="sine">SINE</option>
+                <option value="square">SQUARE</option>
+                <option value="triangle">TRIANGLE</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Signal 2 Parameters -->
+        <div class="generator-signal-card">
+          <div class="card-title">
+            <label class="checkbox-container">
+              <input type="checkbox" id="chk-sig2">
+              <span class="checkmark"></span>
+              CARRIER 2
+            </label>
+            <span class="text-muted" id="lbl-sig2-status">DISABLED</span>
+          </div>
+          <div class="card-body collapsed" id="sig2-body">
+            <div class="control-group-compact">
+              <div class="slider-header">
+                <span>FREQ</span>
+                <span id="lbl-sig2-freq">104.5 MHz</span>
+              </div>
+              <input type="range" class="retro-range" id="slider-sig2-freq" min="10" max="2000" step="0.1" value="104.5">
+            </div>
+            <div class="control-group-compact">
+              <div class="slider-header">
+                <span>AMPLITUDE</span>
+                <span id="lbl-sig2-amp">-25 dBm</span>
+              </div>
+              <input type="range" class="retro-range" id="slider-sig2-amp" min="-80" max="0" step="1" value="-25">
+            </div>
+          </div>
+        </div>
+
+        <!-- Modulation controls -->
+        <div class="generator-signal-card">
+          <div class="card-title">
+            <label class="checkbox-container">
+              <input type="checkbox" id="chk-mod">
+              <span class="checkmark"></span>
+              MODULATION (ON C1)
+            </label>
+            <span class="text-yellow" id="lbl-mod-status">OFF</span>
+          </div>
+          <div class="card-body collapsed" id="mod-body">
+            <div class="control-group-compact">
+              <div class="slider-header">
+                <span>MOD TYPE</span>
+              </div>
+              <div class="btn-group-horizontal">
+                <button class="small-btn active" id="btn-mod-fm">FM</button>
+                <button class="small-btn" id="btn-mod-am">AM</button>
+              </div>
+            </div>
+            <div class="control-group-compact">
+              <div class="slider-header">
+                <span>FREQ (FM DEV / AM DEPTH)</span>
+                <span id="lbl-mod-index">75 kHz</span>
+              </div>
+              <input type="range" class="retro-range" id="slider-mod-index" min="5" max="5000" step="5" value="75">
+            </div>
+            <div class="control-group-compact">
+              <div class="slider-header">
+                <span>RATE (MOD FREQ)</span>
+                <span id="lbl-mod-rate">1.0 kHz</span>
+              </div>
+              <input type="range" class="retro-range" id="slider-mod-rate" min="0.1" max="50" step="0.1" value="1.0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Preset Sweep Toggles -->
+        <div class="control-group">
+          <label class="control-label">SWEEP & MEASURES</label>
+          <div class="meas-checkboxes">
+            <label class="checkbox-container">
+              <input type="checkbox" id="chk-peak-hold">
+              <span class="checkmark"></span>
+              PEAK HOLD TRACE
+            </label>
+            <label class="checkbox-container">
+              <input type="checkbox" id="chk-avg-trace">
+              <span class="checkmark"></span>
+              AVERAGE TRACE (N=16)
+            </label>
+          </div>
+          <button class="action-btn" id="btn-clear-trace">CLEAR TRACE / PEAKS</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- BOTTOM HARDWARE DASHBOARD: Stats, Knobs and Power Switch -->
+    <footer class="hardware-bottom-panel">
+      <!-- Readout Matrix -->
+      <div class="readout-matrix">
+        <div class="matrix-card">
+          <span class="matrix-lbl">PEAK FREQ</span>
+          <div class="matrix-val text-cyan" id="m-peak-freq">98.1000 MHz</div>
+        </div>
+        <div class="matrix-card">
+          <span class="matrix-lbl">PEAK LEVEL</span>
+          <div class="matrix-val text-cyan" id="m-peak-level">-12.0 dBm</div>
+        </div>
+        <div class="matrix-card">
+          <span class="matrix-lbl">S / N RATIO (SNR)</span>
+          <div class="matrix-val text-green" id="m-snr">73.2 dB</div>
+        </div>
+        <div class="matrix-card">
+          <span class="matrix-lbl">THD (ESTIMATED)</span>
+          <div class="matrix-val text-yellow" id="m-thd">0.12 %</div>
+        </div>
+      </div>
+
+      <!-- Lab Keyboard / Numeric Pad -->
+      <div class="numeric-keypad">
+        <div class="keypad-grid">
+          <button class="key">1</button><button class="key">2</button><button class="key">3</button><button class="key text-yellow" id="key-back">CLR</button>
+          <button class="key">4</button><button class="key">5</button><button class="key">6</button><button class="key unit" id="key-ghz">GHz</button>
+          <button class="key">7</button><button class="key">8</button><button class="key">9</button><button class="key unit" id="key-mhz">MHz</button>
+          <button class="key">0</button><button class="key">.</button><button class="key text-green" id="key-enter">ENT</button><button class="key unit" id="key-khz">kHz</button>
+        </div>
+        <div class="keypad-display-wrapper">
+          <span class="keypad-title">ENTRY REGISTER</span>
+          <div class="keypad-display" id="entry-buffer">_</div>
+        </div>
+      </div>
+
+      <!-- Audio / Volume Hardware controls -->
+      <div class="volume-and-sound-controls">
+        <div class="knob-container">
+          <span class="knob-label">INSTRUMENT AUDIO</span>
+          <div class="knob knob-small" id="knob-volume" data-min="0" data-max="100" data-value="30" data-step="1" data-unit="%">
+            <div class="knob-ring"></div>
+            <div class="knob-marker"></div>
+          </div>
+          <span class="knob-value" id="val-volume">30%</span>
+        </div>
+        <div class="sound-mode-toggle">
+          <button class="small-btn text-cyan" id="btn-mute">MUTE HUM</button>
+          <button class="small-btn" id="btn-demod">DEMODULATE</button>
+        </div>
+      </div>
+
+      <!-- Power Switch & Indicator -->
+      <div class="power-assembly">
+        <div class="power-led-group">
+          <div class="led-indicator" id="power-led"></div>
+          <span class="led-lbl" id="power-led-lbl">STANDBY</span>
+        </div>
+        <div class="power-switch-container">
+          <span class="switch-lbl-top">ON</span>
+          <label class="power-toggle">
+            <input type="checkbox" id="power-switch-btn" checked>
+            <span class="power-slider"></span>
+          </label>
+          <span class="switch-lbl-bottom">OFF</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- JS Implementation -->
+  <script src="app.js"></script>
+</body>
+</html>
